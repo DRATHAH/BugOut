@@ -1,0 +1,40 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public class InventorySlot : MonoBehaviour
+{
+    Bug bug;
+    public Image icon;
+    public Button removeButton;
+    public int amount = 0;
+
+    public void AddBug(Bug newBug) // Gives the inventory slot the collected bug's data
+    {
+        bug = newBug;
+        icon.sprite = newBug.icon;
+        icon.enabled = true;
+        removeButton.gameObject.SetActive(true);
+    }
+
+    public void ClearSlot() // Makes the inventory slot blank
+    {
+        bug = null;
+        icon.sprite = null;
+        icon.enabled = false;
+        removeButton.gameObject.SetActive(false);
+    }
+
+    public void OnRemoveButton() // Removes the bug from the inventory
+    {
+        Inventory.instance.Remove(bug);
+    }
+
+    public void BugInfo() // Displays the bug's info in the journal
+    {
+        if (bug != null)
+        {
+            // Show bug info
+            Debug.Log(bug.name + ": " + bug.desc + "\n Rarity " + bug.rarity);
+        }
+    }
+}
