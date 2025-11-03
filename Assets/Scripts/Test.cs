@@ -20,16 +20,8 @@ public class Test : MonoBehaviour
     {
         if (actions.FindAction("Previous").triggered)
         {
-            Debug.Log("added bug!");
+            Debug.Log("pressed");
             Inventory.instance.Add(bugToAdd);
-        }
-
-        if (actions.FindAction("Jump").triggered)
-        {
-            foreach (Bug bug in Inventory.instance.bugList)
-            {
-                Debug.Log(bug.name);
-            }
         }
     }
 }

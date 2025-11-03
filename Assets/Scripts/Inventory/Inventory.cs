@@ -29,7 +29,7 @@ public class Inventory : MonoBehaviour
 
     public bool Add(Bug newBug)
     {
-        if (bugList.Count > space)
+        if (bugList.Count >= space)
         {
             Debug.Log("Not enough room for that bug!");
             return false;
