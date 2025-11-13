@@ -19,8 +19,8 @@ public class PlayerController : MonoBehaviour
     public Transform netHitbox;
     [Tooltip("The InputActionReference for the player's mouse")]
     public InputActionReference mouseInput;
+    public bool isSneaking = false;
 
-    bool isSneaking = false;
     Vector2 movementInput;
     Rigidbody2D rb;
     Animator animator;
@@ -139,14 +139,13 @@ public class PlayerController : MonoBehaviour
     {
         if (isSneaking)
         {
-            Debug.Log("wag");
             RaycastHit2D[] hit = new RaycastHit2D[1];
             if (netHitbox.GetComponent<CircleCollider2D>().Raycast(netHitbox.right, bugFilter, hit, netHitbox.GetComponent<CircleCollider2D>().radius) > 0)
             {
-                Debug.Log("bug");
                 if (hit[0].transform.GetComponent<Catchable>())
                 {
-                    if (Inventory.instance.Add(hit[0].transform.GetComponent<Catchable>().bug))
+                    Catchable bugCatch = hit[0].transform.GetComponent<Catchable>();
+                    if (bugCatch.canCatch && Inventory.instance.Add(bugCatch.bug))
                     {
                         hit[0].transform.GetComponent<Catchable>().Catch();
                     }

@@ -182,6 +182,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9871a4297df7c3a479d0d64526c4f4b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bug: {fileID: 0}
   icon: {fileID: 40333249870912359}
   removeButton: {fileID: 8184871629851147059}
   amount: 0
@@ -305,19 +306,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3403324176664257395}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 557449023050597363}
-        m_TargetAssemblyTypeName: InventorySlot, Assembly-CSharp
-        m_MethodName: BugInfo
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &8596102907962331757
 GameObject:
   m_ObjectHideFlags: 0

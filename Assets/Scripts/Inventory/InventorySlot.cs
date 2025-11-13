@@ -3,17 +3,25 @@ using UnityEngine.UI;
 
 public class InventorySlot : MonoBehaviour
 {
-    Bug bug;
+    public Bug bug;
     public Image icon;
     public Button removeButton;
     public int amount = 0;
+    public InventoryUI inventoryUI;
 
-    public void AddBug(Bug newBug) // Gives the inventory slot the collected bug's data
+    public void AddBug(Bug newBug, bool removable) // Gives the inventory slot the collected bug's data
     {
         bug = newBug;
         icon.sprite = newBug.icon;
         icon.enabled = true;
-        removeButton.gameObject.SetActive(true);
+        if (removable)
+        {
+            removeButton.gameObject.SetActive(true);
+        }
+        else
+        {
+            removeButton.gameObject.SetActive(false);
+        }
     }
 
     public void ClearSlot() // Makes the inventory slot blank
@@ -33,8 +41,7 @@ public class InventorySlot : MonoBehaviour
     {
         if (bug != null)
         {
-            // Show bug info
-            Debug.Log(bug.name + ": " + bug.desc + "\n Rarity " + bug.rarity);
+            inventoryUI.ShowInfo(this);
         }
     }
 }

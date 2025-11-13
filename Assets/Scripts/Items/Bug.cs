@@ -12,4 +12,5 @@ public class Bug : ScriptableObject
     [TextArea]
     public string desc; // Description of the bug
     public int rarity;
+    public int bugId;
 }
