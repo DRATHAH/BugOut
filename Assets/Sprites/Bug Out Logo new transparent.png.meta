@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4bc370aa222f56b4b8dd73802f0ab593
+guid: 80a9e2a6a229b87499fb7819dd5033cb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5830748575154361157
-    second: Bug Out Logo_Transparent_0
+      213: 8597543101295682877
+    second: Bug Out Logo new transparent_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Bug Out Logo_Transparent_0
+      name: Bug Out Logo new transparent_0
       rect:
         serializedVersion: 2
-        x: 23
-        y: 22
-        width: 1347
-        height: 1223
+        x: 20
+        y: 15
+        width: 693
+        height: 598
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bbc2f434015051fa0800000000000000
-      internalID: -5830748575154361157
+      spriteID: d35e6dd16eb905770800000000000000
+      internalID: 8597543101295682877
       vertices: []
       indices: 
       edges: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Bug Out Logo_Transparent_0: -5830748575154361157
+      Bug Out Logo new transparent_0: 8597543101295682877
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
