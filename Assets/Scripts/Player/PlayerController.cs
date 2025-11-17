@@ -4,34 +4,153 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    public float speed = 5;
+    [Tooltip("Speed at which player normally walks")]
+    public float speed = 1;
+    [Tooltip("Speed at which player sneaks")]
+    public float sneakSpeed = 0.4f;
+    [Tooltip("Amount of bugs the player can catch at once")]
+    public int bugCatchNum = 1;
+    [Tooltip("How far the player will detect obstacles (higher = detects obstacles sooner)")]
     public float collisionOffset = 0.05f;
+    [Tooltip("Layer that player will detect obstacles on")]
     public ContactFilter2D movementFilter;
+    [Tooltip("Layer that player will detect bugs on")]
+    public ContactFilter2D bugFilter;
+    public Transform netHitbox;
+    [Tooltip("The InputActionReference for the player's mouse")]
+    public InputActionReference mouseInput;
+    public bool isSneaking = false;
 
     Vector2 movementInput;
     Rigidbody2D rb;
+    Animator animator;
+    SpriteRenderer spriteRenderer;
     List<RaycastHit2D> castCollisions = new List<RaycastHit2D>();
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        netHitbox.gameObject.SetActive(false);
+    }
+
+    private void Update()
+    {
+        if (isSneaking) // Makes the net face the direction of the mouse
+        {
+            Vector2 mousePos = mouseInput.action.ReadValue<Vector2>(); // Get mouse position variable in InputActions
+            Vector3 mouse = Camera.main.ScreenToWorldPoint(mousePos); // Convert position to world coordinates
+            float mouseX = mouse.x - netHitbox.position.x;
+            float mouseY = mouse.y - netHitbox.position.y;
+            float angle = (180 / Mathf.PI) * Mathf.Atan2(mouseY, mouseX); // Get degrees needed to rotate the net to face the cursor
+            netHitbox.rotation = Quaternion.Euler(0, 0, angle); // Rotate the net
+        }
     }
 
     private void FixedUpdate()
     {
+        if (isSneaking)
+        {
+            if (netHitbox.rotation.z >= 0.725 || netHitbox.rotation.z <= -0.725)
+            {
+                spriteRenderer.flipX = true;
+            }
+            else
+            {
+                spriteRenderer.flipX = false;
+            }
+        }
+
+
         if (movementInput != Vector2.zero)
         {
-            int count = rb.Cast(movementInput, movementFilter, castCollisions, speed * Time.fixedDeltaTime + collisionOffset); // Makes a raycast to make sure the player can move in the direction
-            if (count == 0)
+            // Set direction to movement direction
+            if (movementInput.x > 0 && !isSneaking)
             {
-                rb.MovePosition(rb.position + movementInput * speed * Time.fixedDeltaTime);
+                spriteRenderer.flipX = false;
             }
+            else if (movementInput.x < 0 && !isSneaking)
+            {
+                spriteRenderer.flipX = true;
+            }
+
+            bool success = TryMove(movementInput);
+            if (!success)
+            {
+                success = TryMove(new Vector2(movementInput.x, 0)); // Try sliding left/right
+                if (!success)
+                {
+                    success = TryMove(new Vector2(0, movementInput.y)); // Try sliding up/down
+                }
+            }
+            animator.SetBool("isMoving", success); // Plays walking animation
+        }
+        else
+        {
+            animator.SetBool("isMoving", false);
         }
     }
 
-    void OnMove(InputValue movementValue)
+    private bool TryMove(Vector2 direction)
+    {
+        if (direction != Vector2.zero)
+        {
+            int count = rb.Cast(direction, movementFilter, castCollisions, speed * Time.fixedDeltaTime + collisionOffset); // Makes a raycast to make sure nothing blocks the player in the direction
+            if (count == 0)
+            {
+                if (!isSneaking)
+                {
+                    rb.MovePosition(rb.position + direction * speed * Time.fixedDeltaTime);
+                    animator.SetFloat("runMultiplier", speed / speed);
+                }
+                else
+                {
+                    rb.MovePosition(rb.position + direction * sneakSpeed * Time.fixedDeltaTime);
+                    animator.SetFloat("runMultiplier", sneakSpeed / speed);
+                }
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    void OnMove(InputValue movementValue) // Gets movement information (whether a button is pressed or not)
     {
         movementInput = movementValue.Get<Vector2>();
+    }
+
+    void OnCrouch(InputValue sneakButton) // When the crouch button (ctrl) is pressed, slow move speed and show net
+    {
+        isSneaking = !isSneaking;
+        netHitbox.gameObject.SetActive(!netHitbox.gameObject.activeSelf);
+    }
+
+    void OnAttack(InputValue catchButton)
+    {
+        if (isSneaking)
+        {
+            RaycastHit2D[] hit = new RaycastHit2D[1];
+            if (netHitbox.GetComponent<CircleCollider2D>().Raycast(netHitbox.right, bugFilter, hit, netHitbox.GetComponent<CircleCollider2D>().radius) > 0)
+            {
+                if (hit[0].transform.GetComponent<Catchable>())
+                {
+                    Catchable bugCatch = hit[0].transform.GetComponent<Catchable>();
+                    if (bugCatch.canCatch && Inventory.instance.Add(bugCatch.bug))
+                    {
+                        hit[0].transform.GetComponent<Catchable>().Catch();
+                    }
+                }
+            }
+        }
     }
 }

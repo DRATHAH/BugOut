@@ -24,8 +24,10 @@ public class Inventory : MonoBehaviour
     public OnItemChanged onItemChangedCallback;
 
     public int space = 9;
+    public int numberOfDiscoverableBugs = 10;
 
-    public List<Bug> bugList = new List<Bug>();
+    public List<Bug> bugList = new List<Bug>(); // For the inventory, keeps track of the bugs in the player's current inventory
+    public List<Bug> discoveryList = new List<Bug>(); // For the journal, keeps track of all bugs discovered
 
     public bool Add(Bug newBug)
     {
@@ -37,6 +39,32 @@ public class Inventory : MonoBehaviour
         else
         {
             bugList.Add(newBug);
+
+            // Checks to see if the bug has been encountered before. If not, add it to the journal
+            bool newDiscovery = true;
+            foreach(Bug discovery in discoveryList)
+            {
+                if (discovery.bugId == newBug.bugId)
+                {
+                    newDiscovery = false;
+                    if (newBug.rarity >  discovery.rarity)
+                    {
+                        discovery.rarity = newBug.rarity;
+                    }
+                }
+            }
+
+            // Add new bug to the journal, allowing it to be modified if a higher rarity bug of the same type is found
+            if (newDiscovery)
+            {
+                Bug discoveryBug = (Bug)ScriptableObject.CreateInstance(typeof(Bug));
+                discoveryBug.name = newBug.name;
+                discoveryBug.icon = newBug.icon;
+                discoveryBug.desc = newBug.desc;
+                discoveryBug.rarity = newBug.rarity;
+                discoveryBug.bugId = newBug.bugId;
+                discoveryList.Add(newBug);
+            }
         }
 
         if (onItemChangedCallback != null)
