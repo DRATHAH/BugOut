@@ -440,7 +440,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WebsiteURL: https://youtu.be/xvFZjo5PgG0
-  sceneName: SampleScene
+  sceneName: HubScene
   TitleScreen: {fileID: 1197275071}
   CreditsScreen: {fileID: 1478497323}
   buttonClickSound: {fileID: 0}
