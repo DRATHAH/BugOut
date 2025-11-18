@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Netcode;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : NetworkBehaviour
 {
     [Tooltip("Speed at which player normally walks")]
     public float speed = 1;
@@ -21,6 +22,7 @@ public class PlayerController : MonoBehaviour
     public InputActionReference mouseInput;
     public bool isSneaking = false;
 
+    PlayerInput playerInput;
     Vector2 movementInput;
     Rigidbody2D rb;
     Animator animator;
@@ -35,6 +37,21 @@ public class PlayerController : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         netHitbox.gameObject.SetActive(false);
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        if (!IsOwner)
+        {
+            gameObject.GetComponent<PlayerInput>().enabled = false;
+        }
+
+        if (IsOwner)
+        {
+            ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
+        }
+
+        base.OnNetworkSpawn();
     }
 
     private void Update()
@@ -64,7 +81,6 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-
         if (movementInput != Vector2.zero)
         {
             // Set direction to movement direction
@@ -77,6 +93,7 @@ public class PlayerController : MonoBehaviour
                 spriteRenderer.flipX = true;
             }
 
+            
             bool success = TryMove(movementInput);
             if (!success)
             {
@@ -86,9 +103,12 @@ public class PlayerController : MonoBehaviour
                     success = TryMove(new Vector2(0, movementInput.y)); // Try sliding up/down
                 }
             }
-            animator.SetBool("isMoving", success); // Plays walking animation
+            if (IsOwner)
+            {
+                animator.SetBool("isMoving", success); // Plays walking animation
+            }
         }
-        else
+        else if (IsOwner)
         {
             animator.SetBool("isMoving", false);
         }

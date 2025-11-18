@@ -46,16 +46,16 @@ public class Catchable : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.transform.root.GetComponent<PlayerController>())
+        if (collision.transform.GetComponent<PlayerController>())
         {
             hasPlayer = true;
-            player = collision.transform.root.GetComponent<PlayerController>();
+            player = collision.transform.GetComponent<PlayerController>();
         }
     }
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.transform.root.GetComponent<PlayerController>())
+        if (collision.transform.GetComponent<PlayerController>())
         {
             hasPlayer = false;
             player = null;
