@@ -11,6 +11,8 @@ public class Bug : ScriptableObject
     public Sprite icon = null; // Image of the bug
     [TextArea]
     public string desc; // Description of the bug
-    public int rarity;
-    public int bugId;
+    public int rarity; // Rarity of the bug
+    public int minFleeTime; // Shortest time the bug will stay before fleeing
+    public int maxFleeTime; // Longest time the bug will stay before fleeing
+    public int bugId; // Id of the bug (for identification purposes
 }

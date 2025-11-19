@@ -63,7 +63,7 @@ public class Inventory : MonoBehaviour
                 discoveryBug.desc = newBug.desc;
                 discoveryBug.rarity = newBug.rarity;
                 discoveryBug.bugId = newBug.bugId;
-                discoveryList.Add(newBug);
+                discoveryList.Add(discoveryBug);
             }
         }
 

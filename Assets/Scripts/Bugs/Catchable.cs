@@ -1,7 +1,8 @@
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
-public class Catchable : MonoBehaviour
+public class Catchable : NetworkBehaviour
 {
     public Bug bug;
     [Tooltip("The fastest timeb efore a bug can fly away if the player is near")]
@@ -9,7 +10,9 @@ public class Catchable : MonoBehaviour
     [Tooltip("The longest time before a bug can fly away if the player is near")]
     public float timerMax = 5f;
     public ParticleSystem catchParticles;
+    public GameObject fleeParticles;
     public bool canCatch = true;
+    public BugSpawner parentSpawner;
 
     bool hasPlayer;
     PlayerController player;
@@ -39,8 +42,13 @@ public class Catchable : MonoBehaviour
 
         if (fleeTimer >= timeBeforeFlee && canCatch)
         {
+            canCatch = false;
+            if (parentSpawner)
+            {
+                parentSpawner.hasBug = false;
+            }
             Debug.Log("Flew away!");
-            Destroy(gameObject);
+            StartCoroutine(FleeRoutine());
         }
     }
 
@@ -66,7 +74,20 @@ public class Catchable : MonoBehaviour
     public void Catch()
     {
         canCatch = false;
+        if (parentSpawner)
+        {
+            parentSpawner.hasBug = false;
+        }
         StartCoroutine(CatchRoutine());
+    }
+
+    private IEnumerator FleeRoutine()
+    {
+        GetComponent<SpriteRenderer>().enabled = false;
+        fleeParticles.SetActive(true);
+        Debug.Log("Flew away!");
+        yield return new WaitForSeconds(catchParticles.main.duration);
+        Destroy(gameObject);
     }
 
     private IEnumerator CatchRoutine()
