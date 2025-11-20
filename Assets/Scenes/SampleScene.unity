@@ -1752,8 +1752,8 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 0.9988493
-    height: 0.99795496
+    width: 0.7364787
+    height: 0.98159504
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 34
@@ -3027,6 +3027,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 801780655}
+  - component: {fileID: 801780656}
   - component: {fileID: 801780654}
   m_Layer: 0
   m_Name: BugSpawner
@@ -3047,6 +3048,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58310f817c6aed94f8c5d9659e4ca2eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   spawnableBugs:
   - {fileID: 11400000, guid: be960d4cef708684186b09f71a6315b6, type: 2}
   - {fileID: 11400000, guid: a61e4b04be18a7d47bb064bffcf5d70f, type: 2}
@@ -3069,6 +3071,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &801780656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801780653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  GlobalObjectIdHash: 719463478
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!1 &815462579
 GameObject:
   m_ObjectHideFlags: 0
@@ -4304,6 +4331,7 @@ GameObject:
   - component: {fileID: 1304953433}
   - component: {fileID: 1304953432}
   - component: {fileID: 1304953434}
+  - component: {fileID: 1304953435}
   m_Layer: 0
   m_Name: Manager
   m_TagString: Untagged
@@ -4397,12 +4425,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9df5fc38e0f96040a956f4f6a1c3fcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   minSpawnTimer: 5
   maxSpawnTimer: 5
   noSpawnChance: 0
   bugSpawners:
   - {fileID: 801780654}
   bugPrefab: {fileID: 2939401694480451597, guid: f0ceb8d6c7339a5469bdee05b260112f, type: 3}
+--- !u!114 &1304953435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1304953429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d3a8b324ae1a2845886f20033131a86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  players: []
 --- !u!224 &1360314540 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6776087182320075556, guid: 1a95f3764407f0440a61ebde19d75578, type: 3}

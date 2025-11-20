@@ -22,6 +22,20 @@ public class PlayerController : NetworkBehaviour
     public InputActionReference mouseInput;
     public bool isSneaking = false;
 
+    // Multiplayer syncing
+    public NetworkVariable<bool> IsFlipped = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+
+        );
+    public NetworkVariable<bool> IsSneaking = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+
+        );
+
     PlayerInput playerInput;
     Vector2 movementInput;
     Rigidbody2D rb;
@@ -37,6 +51,12 @@ public class PlayerController : NetworkBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         netHitbox.gameObject.SetActive(false);
+
+        if (IsOwner)
+        {
+            ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
+        }
+        PlayerStateManager.instance.PlayerJoin(this);
     }
 
     public override void OnNetworkSpawn()
@@ -46,12 +66,20 @@ public class PlayerController : NetworkBehaviour
             gameObject.GetComponent<PlayerInput>().enabled = false;
         }
 
-        if (IsOwner)
-        {
-            ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
-        }
+        IsFlipped.OnValueChanged += UpdateVisual;
+        IsSneaking.OnValueChanged += UpdateSneaking;
 
         base.OnNetworkSpawn();
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (IsOwner)
+        {
+            PlayerStateManager.instance.PlayerLeave(this);
+        }
+
+        base.OnNetworkDespawn();
     }
 
     private void Update()
@@ -69,48 +97,68 @@ public class PlayerController : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (isSneaking)
+        if (IsOwner)
         {
-            if (netHitbox.rotation.z >= 0.725 || netHitbox.rotation.z <= -0.725)
+            if (isSneaking)
             {
-                spriteRenderer.flipX = true;
-            }
-            else
-            {
-                spriteRenderer.flipX = false;
-            }
-        }
-
-        if (movementInput != Vector2.zero)
-        {
-            // Set direction to movement direction
-            if (movementInput.x > 0 && !isSneaking)
-            {
-                spriteRenderer.flipX = false;
-            }
-            else if (movementInput.x < 0 && !isSneaking)
-            {
-                spriteRenderer.flipX = true;
-            }
-
-            
-            bool success = TryMove(movementInput);
-            if (!success)
-            {
-                success = TryMove(new Vector2(movementInput.x, 0)); // Try sliding left/right
-                if (!success)
+                if (netHitbox.rotation.z >= 0.725 || netHitbox.rotation.z <= -0.725)
                 {
-                    success = TryMove(new Vector2(0, movementInput.y)); // Try sliding up/down
+                    spriteRenderer.flipX = true;
+                }
+                else
+                {
+                    spriteRenderer.flipX = false;
                 }
             }
-            if (IsOwner)
+
+            if (movementInput != Vector2.zero)
             {
-                animator.SetBool("isMoving", success); // Plays walking animation
+                // Set direction to movement direction
+                if (movementInput.x > 0 && !isSneaking)
+                {
+                    spriteRenderer.flipX = false;
+                    IsFlipped.Value = false;
+                }
+                else if (movementInput.x < 0 && !isSneaking)
+                {
+                    spriteRenderer.flipX = true;
+                    IsFlipped.Value = true;
+                }
+
+
+                bool success = TryMove(movementInput);
+                if (!success)
+                {
+                    success = TryMove(new Vector2(movementInput.x, 0)); // Try sliding left/right
+                    if (!success)
+                    {
+                        success = TryMove(new Vector2(0, movementInput.y)); // Try sliding up/down
+                    }
+                }
+                if (IsOwner)
+                {
+                    animator.SetBool("isMoving", success); // Plays walking animation
+                }
+            }
+            else if (IsOwner)
+            {
+                animator.SetBool("isMoving", false);
             }
         }
-        else if (IsOwner)
+    }
+
+    public void UpdateVisual(bool oldValue, bool newValue)
+    {
+        if (!IsOwner)
         {
-            animator.SetBool("isMoving", false);
+            spriteRenderer.flipX = newValue;
+        }
+    }
+    public void UpdateSneaking(bool oldValue, bool newValue)
+    {
+        if (!IsOwner)
+        {
+            isSneaking = newValue;
         }
     }
 
@@ -152,6 +200,7 @@ public class PlayerController : NetworkBehaviour
     void OnCrouch(InputValue sneakButton) // When the crouch button (ctrl) is pressed, slow move speed and show net
     {
         isSneaking = !isSneaking;
+        IsSneaking.Value = isSneaking;
         netHitbox.gameObject.SetActive(!netHitbox.gameObject.activeSelf);
     }
 

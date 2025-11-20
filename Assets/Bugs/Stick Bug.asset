@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 745b483ae8e2679468a6dd8fc416bff7, type: 3}
-  m_Name: Beetle
+  m_Name: Stick Bug
   m_EditorClassIdentifier: 
-  name: Beetle
-  icon: {fileID: 21300000, guid: ad01513a5852715449b4a74b83a23a10, type: 3}
-  desc: They're cool, I guess.
+  name: Stick Bug
+  icon: {fileID: 21300000, guid: 4600689e1809a4a47808c580d7da0ca9, type: 3}
+  desc: Sneaky boi.
   rarity: 0
   minFleeTime: 3
   maxFleeTime: 5

@@ -25,6 +25,17 @@ public class Catchable : NetworkBehaviour
         timeBeforeFlee = Random.Range(timerMin, timerMax);
     }
 
+    public void Initialize(Bug setBug, float minTime, float maxTime, BugSpawner spawner)
+    {
+        bug = setBug;
+        parentSpawner = spawner;
+        timerMin = minTime;
+        timerMax = maxTime;
+        GetComponent<SpriteRenderer>().sprite = bug.icon;
+
+        timeBeforeFlee = Random.Range(timerMin, timerMax);
+    }
+
     // Update is called once per frame
     void Update()
     {
@@ -87,7 +98,7 @@ public class Catchable : NetworkBehaviour
         fleeParticles.SetActive(true);
         Debug.Log("Flew away!");
         yield return new WaitForSeconds(catchParticles.main.duration);
-        Destroy(gameObject);
+        //GetComponent<NetworkObject>().Despawn();
     }
 
     private IEnumerator CatchRoutine()
@@ -96,6 +107,6 @@ public class Catchable : NetworkBehaviour
         GetComponent<SpriteRenderer>().enabled = false;
         Debug.Log("Caught " + bug.name + "!");
         yield return new WaitForSeconds(catchParticles.main.duration);
-        Destroy(gameObject);
+        //GetComponent<NetworkObject>().Despawn();
     }
 }

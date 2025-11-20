@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Ladybug
   m_EditorClassIdentifier: 
   name: Ladybug
-  icon: {fileID: -3426939317833967985, guid: c3d503662e0622641942e1e99f57b2f0, type: 3}
-  desc: How neat!
+  icon: {fileID: 21300000, guid: ad01513a5852715449b4a74b83a23a10, type: 3}
+  desc: They're cool, I guess.
   rarity: 0
   minFleeTime: 3
   maxFleeTime: 5
