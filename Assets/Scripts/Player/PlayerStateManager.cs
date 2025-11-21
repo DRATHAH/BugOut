@@ -16,13 +16,44 @@ public class PlayerStateManager : NetworkBehaviour
             return;
         }
         instance = this;
+
+        NetworkManager.Singleton.OnServerStarted += HandleServerStarted;
     }
 
     #endregion
     public List<PlayerController> players = new List<PlayerController>();
 
-
     public PlayerController localPlayer;
+
+    void HandleServerStarted()
+    {
+        Debug.Log("Start");
+        if (IsServer)
+        {
+            Debug.Log("Server");
+            NetworkManager.Singleton.OnClientConnectedCallback += SendAllStatesToClient;
+        }
+    }
+
+    // If a player joins late, update the states of non-static objects
+    void SendAllStatesToClient(ulong clientId)
+    {
+        if (IsServer)
+        {
+            // Sends a message to sync the state of previously spawned bugs with the server
+            BugManager.instance.GetCurrentBugState(clientId);
+            Debug.Log("Joined");
+
+            // Syncs the direction players are facing and if they're sneaking upon a late join
+            foreach (PlayerController player in players)
+            {
+                Debug.Log("Flip: " + player.IsFlipped.Value);
+                Debug.Log("Sneak: " + player.IsSneaking.Value);
+                player.UpdateVisual(player.IsFlipped.Value, player.IsFlipped.Value);
+                player.UpdateSneaking(player.isSneaking, player.isSneaking);
+            }
+        }
+    }
 
     [ClientRpc]
     void UpdatePlayerListClientRpc(bool newJoin)

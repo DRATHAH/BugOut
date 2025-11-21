@@ -1,10 +1,12 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using NUnit.Framework;
 
 public class ChatManager : NetworkBehaviour
 {
@@ -28,9 +30,16 @@ public class ChatManager : NetworkBehaviour
     public PlayerInput player;
     public Transform chatLog;
     public GameObject messagePrefab;
-    public float maxHeight = 136;
+    [Tooltip("How tall the message log needs to be before showing the scrollbar")]
+    public float showScrollHeight = 150;
+    [Tooltip("How tall the message log needs to be before deleting messages")]
+    public float maxHeight = 300;
+    public ScrollRect scrollView;
+    public Scrollbar scrollBar;
 
     bool isChatOpen = false;
+    float currentMessageHeight = 0;
+    List<GameObject> chatMessages = new List<GameObject>();
 
     private void Start()
     {
@@ -40,6 +49,8 @@ public class ChatManager : NetworkBehaviour
 
         // Formats the chat log in case there are any messages already
         LayoutRebuilder.ForceRebuildLayoutImmediate(chatLog.GetComponent<RectTransform>());
+        scrollView.vertical = false;
+        scrollBar.interactable = false;
     }
 
     public void SendChat(InputAction.CallbackContext ctx)
@@ -89,7 +100,6 @@ public class ChatManager : NetworkBehaviour
             player.enabled = false;
         }
         isChatOpen = true;
-        Debug.Log("select");
 
         // Activates and selects the input field upon pressing enter, so the player can start typing
         chatField.ActivateInputField();
@@ -98,7 +108,6 @@ public class ChatManager : NetworkBehaviour
 
     public void CloseChat()
     {
-        Debug.Log("close");
         isChatOpen = false;
         if (player) // Allow player to move again
         {
@@ -118,10 +127,40 @@ public class ChatManager : NetworkBehaviour
     [ClientRpc]
     void SpawnNewChatMessageClientRpc(string msgToSend)
     {
+        // Create the new message game object
         GameObject msg = Instantiate(messagePrefab, chatLog);
         TMP_Text msgText = msg.GetComponent<TMP_Text>();
         msgText.text = msgToSend;
+        chatMessages.Add(msg);
+
         LayoutRebuilder.ForceRebuildLayoutImmediate(chatLog.GetComponent<RectTransform>()); // reformats the chat log to account for the new message
+
+        currentMessageHeight += msg.GetComponent<RectTransform>().rect.height;
+
+        // Activate the scroll bar once there are enough messages to scroll through
+        if (currentMessageHeight > showScrollHeight)
+        {
+            scrollBar.interactable = true;
+            scrollView.vertical = true;
+        }
+
+        // Delete the oldest messages if log size exceeds max size
+        bool correctHeight = false;
+        while (!correctHeight) // Continue this until the chat log is the right height
+        {
+            if (currentMessageHeight > maxHeight)
+            {
+                // Remove deleted message and subtract its height from the current message height
+                currentMessageHeight -= chatMessages[0].GetComponent<RectTransform>().rect.height;
+                GameObject toDestroy = chatMessages[0];
+                chatMessages.RemoveAt(0);
+                Destroy(toDestroy);
+            }
+            else
+            {
+                correctHeight = true;
+            }
+        }
     }
 
     [ServerRpc(RequireOwnership = false)]

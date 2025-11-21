@@ -1,7 +1,8 @@
 using System.Collections.Generic;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Unity.Netcode;
 
 public class PlayerController : NetworkBehaviour
 {
@@ -54,6 +55,9 @@ public class PlayerController : NetworkBehaviour
             ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
             PlayerStateManager.instance.PlayerJoin(this);
         }
+
+        spriteRenderer.flipX = IsFlipped.Value;
+        isSneaking = IsSneaking.Value;
     }
 
     public override void OnNetworkSpawn()
@@ -98,10 +102,12 @@ public class PlayerController : NetworkBehaviour
                 if (netHitbox.rotation.z >= 0.725 || netHitbox.rotation.z <= -0.725)
                 {
                     spriteRenderer.flipX = true;
+                    IsFlipped.Value = true;
                 }
                 else
                 {
                     spriteRenderer.flipX = false;
+                    IsFlipped.Value = false;
                 }
             }
 

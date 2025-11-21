@@ -145,12 +145,17 @@ public class BugManager : NetworkBehaviour
 
         SpriteRenderer sprite = obj.GetComponent<SpriteRenderer>();
         obj.GetComponent<Catchable>().Initialize(chosenBug, chosenBug.minFleeTime, chosenBug.maxFleeTime, chosenSpawn);
-
     }
 
-    [ClientRpc]
-    public void UpdateBugUIClientRpc()
+    public void GetCurrentBugState(ulong clientId)
     {
-
+        foreach (BugSpawner spawner in bugSpawners)
+        {
+            Debug.Log("Found");
+            if (spawner.currentBug != null)
+            {
+                spawner.currentBug.GetComponent<Catchable>().SendDataToClient(clientId);
+            }
+        }
     }
 }

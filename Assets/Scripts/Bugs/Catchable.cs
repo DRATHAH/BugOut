@@ -13,12 +13,18 @@ public class Catchable : NetworkBehaviour
     public GameObject fleeParticles;
     public bool canCatch = true;
     public BugSpawner parentSpawner;
-    public NetworkVariable<bool> wasCaught = new NetworkVariable<bool>(
+    public NetworkVariable<bool> WasCaught = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+        );
+    public NetworkVariable<bool> Fled = new NetworkVariable<bool>(
         false,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
         );
 
+    bool catchSuccess = false;
     bool hasPlayer;
     PlayerController player;
     float fleeTimer = 0;
@@ -28,7 +34,8 @@ public class Catchable : NetworkBehaviour
     void Start()
     {
         timeBeforeFlee = Random.Range(timerMin, timerMax);
-        wasCaught.OnValueChanged += UpdateVisuals;
+        WasCaught.OnValueChanged += RunCatchVisuals;
+        Fled.OnValueChanged += RunFleeVisuals;
     }
 
     public void Initialize(Bug setBug, float minTime, float maxTime, BugSpawner spawner)
@@ -59,8 +66,8 @@ public class Catchable : NetworkBehaviour
 
         if (fleeTimer >= timeBeforeFlee && canCatch)
         {
+            SignalVisualsServerRpc();
             canCatch = false;
-            Debug.Log("Flew away!");
             StartCoroutine(FleeRoutine());
         }
     }
@@ -86,11 +93,11 @@ public class Catchable : NetworkBehaviour
 
     public void Catch()
     {
-        if (!wasCaught.Value)
+        if (!WasCaught.Value)
         {
-            CaughtServerRpc();
-            wasCaught.Value = true;
             canCatch = false;
+            SignalVisualsServerRpc();
+            WasCaught.Value = true;
             StartCoroutine(CatchRoutine());
         }
     }
@@ -123,7 +130,7 @@ public class Catchable : NetworkBehaviour
         GetComponent<NetworkObject>().Despawn();
     }
 
-    void UpdateVisuals(bool oldVal, bool newVal)
+    void RunCatchVisuals(bool oldVal, bool newVal)
     {
         if (newVal)
         {
@@ -131,13 +138,52 @@ public class Catchable : NetworkBehaviour
             GetComponent<SpriteRenderer>().enabled = false;
         }
     }
+    void RunFleeVisuals(bool oldVal, bool newVal)
+    {
+        if (newVal)
+        {
+            fleeParticles.SetActive(true);
+            GetComponent<SpriteRenderer>().enabled = false;
+        }
+    }
 
     [ServerRpc(RequireOwnership = false)]
-    public void CaughtServerRpc()
+    public void SignalVisualsServerRpc()
     {
-        if (!wasCaught.Value)
+        if (!WasCaught.Value && catchSuccess)
         {
-            wasCaught.Value = true;
+            WasCaught.Value = true;
         }
+        else if (!Fled.Value && !catchSuccess)
+        {
+            Fled.Value = true;
+        }
+    }
+
+    public void SendDataToClient(ulong clientId)
+    {
+        SendStateClientRpc(bug.bugId, bug.rarity, transform.position, fleeTimer, new ClientRpcParams
+        {
+            Send = new ClientRpcSendParams { TargetClientIds = new[] { clientId } },
+        });
+    }
+
+    [ClientRpc]
+    void SendStateClientRpc(int bugId, int rarity, Vector3 pos, float _fleeTimer, ClientRpcParams rpcParams = default)
+    {
+        Debug.Log("Update");
+        Bug bugReference = Library.instance.bugs[bugId];
+        bug = (Bug)ScriptableObject.CreateInstance(typeof(Bug));
+        bug.name = bugReference.name;
+        bug.icon = bugReference.icon;
+        bug.rarity = rarity;
+        bug.desc = bugReference.desc;
+        bug.minFleeTime = bugReference.minFleeTime;
+        bug.maxFleeTime = bugReference.maxFleeTime;
+        bug.bugId = bugReference.bugId;
+
+        GetComponent<SpriteRenderer>().sprite = bug.icon;
+        transform.position = pos;
+        fleeTimer = _fleeTimer;
     }
 }
