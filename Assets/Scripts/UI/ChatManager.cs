@@ -28,6 +28,7 @@ public class ChatManager : NetworkBehaviour
     public PlayerInput player;
     public Transform chatLog;
     public GameObject messagePrefab;
+    public float maxHeight = 136;
 
     bool isChatOpen = false;
 

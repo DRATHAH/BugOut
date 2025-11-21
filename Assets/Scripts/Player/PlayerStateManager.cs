@@ -1,6 +1,7 @@
 using UnityEngine;
 using Unity.Netcode;
 using System.Collections.Generic;
+using System.Collections;
 
 public class PlayerStateManager : NetworkBehaviour
 {
@@ -21,42 +22,35 @@ public class PlayerStateManager : NetworkBehaviour
     public List<PlayerController> players = new List<PlayerController>();
 
 
-    public List<PlayerController> localPlayerList = new List<PlayerController>();
+    public PlayerController localPlayer;
 
     [ClientRpc]
-    public void UpdatePlayerStateClientRpc(int playerIndex, bool isFlipped, bool isSneaking)
-    {
-        if (!players[playerIndex].NetworkObject.IsOwner)
-        {
-            Debug.Log(isFlipped + " | " + isSneaking);
-        }
-        PlayerController player = players[playerIndex];
-        player.UpdateVisual(isFlipped, isSneaking);
-    }
-
-    [ClientRpc]
-    void UpdatePlayerListClientRpc(int playerIndex, bool newJoin)
+    void UpdatePlayerListClientRpc(bool newJoin)
     {
         if (newJoin)
         {
-            players.Add(localPlayerList[playerIndex]);
+            players.Add(localPlayer);
         }
         else
         {
-            players.Remove(localPlayerList[playerIndex]);
-            localPlayerList.Remove(localPlayerList[playerIndex]);
+            players.Remove(localPlayer);
         }
     }
 
+    [ServerRpc(RequireOwnership = false)]
+    void AddNewLocalPlayerServerRpc(bool newJoin)
+    {
+        UpdatePlayerListClientRpc(newJoin);
+    }
 
     public void PlayerJoin(PlayerController player)
     {
-        localPlayerList.Add(player);
-        UpdatePlayerListClientRpc(localPlayerList.IndexOf(player), true);
+        localPlayer = player;
+        AddNewLocalPlayerServerRpc(true);
     }
 
     public void PlayerLeave(PlayerController player)
     {
-        UpdatePlayerListClientRpc(localPlayerList.IndexOf(player), false);
+        UpdatePlayerListClientRpc(false);
     }
 }

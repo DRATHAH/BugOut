@@ -9,6 +9,7 @@ public class BugSpawner : NetworkBehaviour
     [Tooltip("Match to the position of the bug in spawnableBugs. Make sure the percentages add up to 100. % chance a certain bug will spawn.")]
     public List<float> spawnRate = new List<float>();
     public bool hasBug = false;
+    public GameObject currentBug;
 
     public Dictionary<Bug, float> bugSpawnMatch = new Dictionary<Bug, float>();
 

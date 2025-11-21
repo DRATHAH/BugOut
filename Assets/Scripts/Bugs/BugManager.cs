@@ -44,6 +44,7 @@ public class BugManager : NetworkBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+
         bugTimer = Random.Range(minSpawnTimer, maxSpawnTimer);
         timeSinceSpawned = bugTimer - 5;
     }
@@ -51,7 +52,7 @@ public class BugManager : NetworkBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (canSpawn && IsOwnedByServer)
+        if (canSpawn && IsServer)
         {
             timeSinceSpawned += Time.deltaTime;
 
@@ -89,9 +90,38 @@ public class BugManager : NetworkBehaviour
                         break;
                     }
                 }
-                
-                SetBugStatsClientRpc(bugSpawners.IndexOf(chosenSpawn), chosenSpawn.spawnableBugs.IndexOf(chosenBug));
-                chosenSpawn.hasBug = true;
+                // Set the bug being spawned to the stats of the bug chosen
+                Bug bugToSpawn = (Bug)ScriptableObject.CreateInstance(typeof(Bug));
+                bugToSpawn.name = chosenBug.name;
+                bugToSpawn.icon = chosenBug.icon;
+                bugToSpawn.desc = chosenBug.desc;
+                bugToSpawn.minFleeTime = chosenBug.minFleeTime;
+                bugToSpawn.maxFleeTime = chosenBug.maxFleeTime;
+                bugToSpawn.bugId = chosenBug.bugId;
+                bugToSpawn.rarity = 1;
+
+                float rarityChance = Random.Range(1, 100);
+                foreach (int rarity in rarityList)
+                {
+                    /* Formula for determining bug rarity. Using this formula, the distribution is roughly as follows:
+                     * 1 star: 50%
+                     * 2 star: 31%
+                     * 3 star: 13%
+                     * 4 star: 4%
+                     * 5 star: 2%
+                     */
+                    if (rarityChance / 100 <= Mathf.Pow(rarity, -rarity / 2))
+                    {
+                        bugToSpawn.rarity = rarity;
+                    }
+                }
+
+
+                GameObject obj = Instantiate(bugPrefab, chosenSpawn.transform);
+                chosenSpawn.currentBug = obj;
+                NetworkObject bugNetwork = obj.GetComponent<NetworkObject>();
+                bugNetwork.Spawn(true);
+                SetBugStatsClientRpc(i, chosenSpawn.spawnableBugs.IndexOf(chosenBug), bugNetwork.NetworkObjectId);
             }
         }
 
@@ -99,44 +129,28 @@ public class BugManager : NetworkBehaviour
     }
 
     [ClientRpc]
-    void SetBugStatsClientRpc(int spawnIndex, int bugIndex)
+    void SetBugStatsClientRpc(int spawnIndex, int bugIndex, ulong objectId)
     {
+        if (!NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(objectId, out NetworkObject spawnedBug))
+        {
+            Debug.LogWarning("Spawned bug not found on client!");
+            return;
+        }
+
+        GameObject obj = spawnedBug.gameObject;
         BugSpawner chosenSpawn = bugSpawners[spawnIndex];
         Bug chosenBug = chosenSpawn.spawnableBugs[bugIndex];
 
-        // Set the bug being spawned to the stats of the bug chosen
-        Bug bugToSpawn = (Bug)ScriptableObject.CreateInstance(typeof(Bug));
-        bugToSpawn.name = chosenBug.name;
-        bugToSpawn.icon = chosenBug.icon;
-        bugToSpawn.desc = chosenBug.desc;
-        bugToSpawn.minFleeTime = chosenBug.minFleeTime;
-        bugToSpawn.maxFleeTime = chosenBug.maxFleeTime;
-        bugToSpawn.bugId = chosenBug.bugId;
-        bugToSpawn.rarity = 1;
+        chosenSpawn.hasBug = true;
 
-        float rarityChance = Random.Range(1, 100);
-        foreach (int rarity in rarityList)
-        {
-            /* Formula for determining bug rarity. Using this formula, the distribution is roughly as follows:
-             * 1 star: 50%
-             * 2 star: 31%
-             * 3 star: 13%
-             * 4 star: 4%
-             * 5 star: 2%
-             */
-            if (rarityChance / 100 <= Mathf.Pow(rarity, -rarity / 2))
-            {
-                bugToSpawn.rarity = rarity;
-            }
-        }
-
-
-        GameObject obj = Instantiate(bugPrefab, chosenSpawn.transform);
-        NetworkObject bugNetwork = obj.GetComponent<NetworkObject>();
-        Catchable catchable = obj.GetComponent<Catchable>();
         SpriteRenderer sprite = obj.GetComponent<SpriteRenderer>();
-        catchable.Initialize(bugToSpawn, bugToSpawn.minFleeTime, bugToSpawn.maxFleeTime, chosenSpawn);
+        obj.GetComponent<Catchable>().Initialize(chosenBug, chosenBug.minFleeTime, chosenBug.maxFleeTime, chosenSpawn);
 
-        bugNetwork.Spawn(true);
+    }
+
+    [ClientRpc]
+    public void UpdateBugUIClientRpc()
+    {
+
     }
 }

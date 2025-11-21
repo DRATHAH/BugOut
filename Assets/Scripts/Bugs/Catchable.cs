@@ -13,6 +13,11 @@ public class Catchable : NetworkBehaviour
     public GameObject fleeParticles;
     public bool canCatch = true;
     public BugSpawner parentSpawner;
+    public NetworkVariable<bool> wasCaught = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+        );
 
     bool hasPlayer;
     PlayerController player;
@@ -23,6 +28,7 @@ public class Catchable : NetworkBehaviour
     void Start()
     {
         timeBeforeFlee = Random.Range(timerMin, timerMax);
+        wasCaught.OnValueChanged += UpdateVisuals;
     }
 
     public void Initialize(Bug setBug, float minTime, float maxTime, BugSpawner spawner)
@@ -54,10 +60,6 @@ public class Catchable : NetworkBehaviour
         if (fleeTimer >= timeBeforeFlee && canCatch)
         {
             canCatch = false;
-            if (parentSpawner)
-            {
-                parentSpawner.hasBug = false;
-            }
             Debug.Log("Flew away!");
             StartCoroutine(FleeRoutine());
         }
@@ -84,12 +86,13 @@ public class Catchable : NetworkBehaviour
 
     public void Catch()
     {
-        canCatch = false;
-        if (parentSpawner)
+        if (!wasCaught.Value)
         {
-            parentSpawner.hasBug = false;
+            CaughtServerRpc();
+            wasCaught.Value = true;
+            canCatch = false;
+            StartCoroutine(CatchRoutine());
         }
-        StartCoroutine(CatchRoutine());
     }
 
     private IEnumerator FleeRoutine()
@@ -98,15 +101,43 @@ public class Catchable : NetworkBehaviour
         fleeParticles.SetActive(true);
         Debug.Log("Flew away!");
         yield return new WaitForSeconds(catchParticles.main.duration);
-        //GetComponent<NetworkObject>().Despawn();
+        DestroyBugServerRpc();
     }
 
     private IEnumerator CatchRoutine()
     {
+        Debug.Log("Caught " + bug.name + "!");
         catchParticles.Play();
         GetComponent<SpriteRenderer>().enabled = false;
-        Debug.Log("Caught " + bug.name + "!");
         yield return new WaitForSeconds(catchParticles.main.duration);
-        //GetComponent<NetworkObject>().Despawn();
+        DestroyBugServerRpc();
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    void DestroyBugServerRpc()
+    {
+        if (parentSpawner)
+        {
+            parentSpawner.hasBug = false;
+        }
+        GetComponent<NetworkObject>().Despawn();
+    }
+
+    void UpdateVisuals(bool oldVal, bool newVal)
+    {
+        if (newVal)
+        {
+            catchParticles.Play();
+            GetComponent<SpriteRenderer>().enabled = false;
+        }
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void CaughtServerRpc()
+    {
+        if (!wasCaught.Value)
+        {
+            wasCaught.Value = true;
+        }
     }
 }

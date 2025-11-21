@@ -27,16 +27,13 @@ public class PlayerController : NetworkBehaviour
         false,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Owner
-
         );
     public NetworkVariable<bool> IsSneaking = new NetworkVariable<bool>(
         false,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Owner
-
         );
 
-    PlayerInput playerInput;
     Vector2 movementInput;
     Rigidbody2D rb;
     Animator animator;
@@ -55,8 +52,8 @@ public class PlayerController : NetworkBehaviour
         if (IsOwner)
         {
             ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
+            PlayerStateManager.instance.PlayerJoin(this);
         }
-        PlayerStateManager.instance.PlayerJoin(this);
     }
 
     public override void OnNetworkSpawn()
@@ -74,10 +71,7 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
-        if (IsOwner)
-        {
-            PlayerStateManager.instance.PlayerLeave(this);
-        }
+        PlayerStateManager.instance.PlayerLeave(this);
 
         base.OnNetworkDespawn();
     }

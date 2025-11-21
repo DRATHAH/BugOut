@@ -1752,8 +1752,8 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 0.7364787
-    height: 0.98159504
+    width: 0.9988493
+    height: 0.99795496
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 34
@@ -3056,6 +3056,7 @@ MonoBehaviour:
   - 50
   - 50
   hasBug: 0
+  currentBug: {fileID: 0}
 --- !u!4 &801780655
 Transform:
   m_ObjectHideFlags: 0
@@ -4388,6 +4389,7 @@ MonoBehaviour:
   player: {fileID: 0}
   chatLog: {fileID: 1366791051}
   messagePrefab: {fileID: 5920309015459978364, guid: f36a678f6092e9b479f0817bc6426bbc, type: 3}
+  maxHeight: 136
 --- !u!114 &1304953433
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4446,6 +4448,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   players: []
+  localPlayer: {fileID: 0}
 --- !u!224 &1360314540 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6776087182320075556, guid: 1a95f3764407f0440a61ebde19d75578, type: 3}
@@ -4592,7 +4595,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1366791050}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
   m_Name: 
@@ -6090,7 +6093,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1743377995
 RectTransform:
   m_ObjectHideFlags: 0
