@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 public class TestingNetcodeUI : MonoBehaviour
 {
+    public GameObject canvas;
+
     [SerializeField] Button hostButton;
     [SerializeField] Button clientButton;
 
@@ -20,5 +22,10 @@ public class TestingNetcodeUI : MonoBehaviour
             NetworkManager.Singleton.StartClient();
             gameObject.SetActive(false);
         });
+    }
+
+    private void Start()
+    {
+        canvas.SetActive(true);
     }
 }

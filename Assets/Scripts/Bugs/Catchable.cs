@@ -24,7 +24,6 @@ public class Catchable : NetworkBehaviour
         NetworkVariableWritePermission.Server
         );
 
-    bool catchSuccess = false;
     bool hasPlayer;
     PlayerController player;
     float fleeTimer = 0;
@@ -64,9 +63,9 @@ public class Catchable : NetworkBehaviour
             }
         }
 
-        if (fleeTimer >= timeBeforeFlee && canCatch)
+        if (fleeTimer >= timeBeforeFlee && canCatch && !Fled.Value)
         {
-            SignalVisualsServerRpc();
+            SignalVisualsServerRpc(false);
             canCatch = false;
             StartCoroutine(FleeRoutine());
         }
@@ -96,7 +95,7 @@ public class Catchable : NetworkBehaviour
         if (!WasCaught.Value)
         {
             canCatch = false;
-            SignalVisualsServerRpc();
+            SignalVisualsServerRpc(true);
             WasCaught.Value = true;
             StartCoroutine(CatchRoutine());
         }
@@ -104,18 +103,12 @@ public class Catchable : NetworkBehaviour
 
     private IEnumerator FleeRoutine()
     {
-        GetComponent<SpriteRenderer>().enabled = false;
-        fleeParticles.SetActive(true);
-        Debug.Log("Flew away!");
         yield return new WaitForSeconds(catchParticles.main.duration);
         DestroyBugServerRpc();
     }
 
     private IEnumerator CatchRoutine()
     {
-        Debug.Log("Caught " + bug.name + "!");
-        catchParticles.Play();
-        GetComponent<SpriteRenderer>().enabled = false;
         yield return new WaitForSeconds(catchParticles.main.duration);
         DestroyBugServerRpc();
     }
@@ -134,6 +127,7 @@ public class Catchable : NetworkBehaviour
     {
         if (newVal)
         {
+            Debug.Log("Caught " + bug.name + "!");
             catchParticles.Play();
             GetComponent<SpriteRenderer>().enabled = false;
         }
@@ -142,13 +136,14 @@ public class Catchable : NetworkBehaviour
     {
         if (newVal)
         {
+            Debug.Log("Flew away!");
             fleeParticles.SetActive(true);
             GetComponent<SpriteRenderer>().enabled = false;
         }
     }
 
     [ServerRpc(RequireOwnership = false)]
-    public void SignalVisualsServerRpc()
+    public void SignalVisualsServerRpc(bool catchSuccess)
     {
         if (!WasCaught.Value && catchSuccess)
         {

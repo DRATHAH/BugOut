@@ -2,6 +2,7 @@ using UnityEngine;
 using Unity.Netcode;
 using System.Collections.Generic;
 using System.Collections;
+using Unity.Cinemachine;
 
 public class PlayerStateManager : NetworkBehaviour
 {
@@ -21,9 +22,11 @@ public class PlayerStateManager : NetworkBehaviour
     }
 
     #endregion
+
     public List<PlayerController> players = new List<PlayerController>();
 
     public PlayerController localPlayer;
+    public CinemachineCamera cam;
 
     void HandleServerStarted()
     {

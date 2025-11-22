@@ -66,9 +66,14 @@ public class PlayerController : NetworkBehaviour
         {
             gameObject.GetComponent<PlayerInput>().enabled = false;
         }
+        else
+        {
+            PlayerStateManager.instance.cam.Follow = transform;
+        }
 
         IsFlipped.OnValueChanged += UpdateVisual;
         IsSneaking.OnValueChanged += UpdateSneaking;
+
 
         base.OnNetworkSpawn();
     }
