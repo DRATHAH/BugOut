@@ -16,12 +16,12 @@ public class Catchable : NetworkBehaviour
     public NetworkVariable<bool> WasCaught = new NetworkVariable<bool>(
         false,
         NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server
+        NetworkVariableWritePermission.Owner
         );
     public NetworkVariable<bool> Fled = new NetworkVariable<bool>(
         false,
         NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server
+        NetworkVariableWritePermission.Owner
         );
 
     bool hasPlayer;
@@ -37,12 +37,13 @@ public class Catchable : NetworkBehaviour
         Fled.OnValueChanged += RunFleeVisuals;
     }
 
-    public void Initialize(Bug setBug, float minTime, float maxTime, BugSpawner spawner)
+    public void Initialize(Bug setBug, int rarity, float minTime, float maxTime, BugSpawner spawner)
     {
         bug = setBug;
         parentSpawner = spawner;
         timerMin = minTime;
         timerMax = maxTime;
+        bug.rarity = rarity;
         GetComponent<SpriteRenderer>().sprite = bug.icon;
 
         timeBeforeFlee = Random.Range(timerMin, timerMax);
@@ -153,6 +154,8 @@ public class Catchable : NetworkBehaviour
         {
             Fled.Value = true;
         }
+
+        parentSpawner.hasBug = false;
     }
 
     public void SendDataToClient(ulong clientId)

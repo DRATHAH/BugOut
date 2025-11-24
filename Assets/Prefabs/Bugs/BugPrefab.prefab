@@ -5017,7 +5017,7 @@ GameObject:
   - component: {fileID: 1775162096268729645}
   - component: {fileID: 1264776725332409072}
   m_Layer: 3
-  m_Name: Bug
+  m_Name: BugPrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

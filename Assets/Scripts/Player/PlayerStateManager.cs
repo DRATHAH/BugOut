@@ -3,88 +3,115 @@ using Unity.Netcode;
 using System.Collections.Generic;
 using System.Collections;
 using Unity.Cinemachine;
+using UnityEngine.SceneManagement;
+using Unity.VisualScripting;
 
 public class PlayerStateManager : NetworkBehaviour
 {
     #region Singleton
-    public static PlayerStateManager instance;
+    private static PlayerStateManager _singleton;
+    public static PlayerStateManager instance
+    {
+        get => _singleton;
+        private set
+        {
+            if (_singleton == null)
+            {
+                _singleton = value;
+                DontDestroyOnLoad(value);
+            }
+            else if (_singleton != value)
+            {
+                Debug.Log($"{nameof(PlayerStateManager)} instance already exists, destoying duplicate");
+                Destroy(value);
+            }
+        }
+    }
 
     private void Awake()
     {
-        if (instance != null)
-        {
-            Debug.LogWarning("More than one instance of Player State Manager found!");
-            return;
-        }
         instance = this;
-
-        NetworkManager.Singleton.OnServerStarted += HandleServerStarted;
     }
-
     #endregion
 
     public List<PlayerController> players = new List<PlayerController>();
 
     public PlayerController localPlayer;
+    public GameObject playerPrefab;
     public CinemachineCamera cam;
 
-    void HandleServerStarted()
-    {
-        Debug.Log("Start");
-        if (IsServer)
-        {
-            Debug.Log("Server");
-            NetworkManager.Singleton.OnClientConnectedCallback += SendAllStatesToClient;
-        }
-    }
+    public delegate void LocalPlayerCallback();
+    public LocalPlayerCallback localPlayerCallback;
 
-    // If a player joins late, update the states of non-static objects
-    void SendAllStatesToClient(ulong clientId)
+    [ClientRpc]
+    void UpdatePlayerListClientRpc(bool newJoin, ulong id)
     {
-        if (IsServer)
+        if (newJoin)
         {
-            // Sends a message to sync the state of previously spawned bugs with the server
-            BugManager.instance.GetCurrentBugState(clientId);
-            Debug.Log("Joined");
-
-            // Syncs the direction players are facing and if they're sneaking upon a late join
-            foreach (PlayerController player in players)
+            NetworkObject netObj = NetworkManager.Singleton.SpawnManager.SpawnedObjects[id];
+            PlayerController pc = netObj.GetComponent<PlayerController>();
+            if (!players.Contains(pc))
             {
-                Debug.Log("Flip: " + player.IsFlipped.Value);
-                Debug.Log("Sneak: " + player.IsSneaking.Value);
-                player.UpdateVisual(player.IsFlipped.Value, player.IsFlipped.Value);
-                player.UpdateSneaking(player.isSneaking, player.isSneaking);
+                players.Add(pc);
+            }
+
+            StartCoroutine(DelayDelegate());
+        }
+        else
+        {
+            NetworkObject netObj = NetworkManager.Singleton.SpawnManager.SpawnedObjects[id];
+            PlayerController pc = netObj.GetComponent<PlayerController>();
+            if (players.Contains(pc))
+            {
+                players.Remove(pc);
             }
         }
     }
 
-    [ClientRpc]
-    void UpdatePlayerListClientRpc(bool newJoin)
+    [ServerRpc(RequireOwnership = false)]
+    void AddNewLocalPlayerServerRpc(bool newJoin, ulong id)
     {
-        if (newJoin)
+        NetworkObject netObj = NetworkManager.Singleton.SpawnManager.SpawnedObjects[id];
+        PlayerController pc = netObj.GetComponent<PlayerController>();
+        if (!players.Contains(pc))
         {
-            players.Add(localPlayer);
+            players.Add(pc);
         }
-        else
-        {
-            players.Remove(localPlayer);
-        }
+
+        UpdatePlayerListClientRpc(newJoin, id);
     }
 
     [ServerRpc(RequireOwnership = false)]
-    void AddNewLocalPlayerServerRpc(bool newJoin)
+    void RemoveLocalPlayerServerRpc(bool newJoin, ulong id)
     {
-        UpdatePlayerListClientRpc(newJoin);
+        NetworkObject netObj = NetworkManager.Singleton.SpawnManager.SpawnedObjects[id];
+        PlayerController pc = netObj.GetComponent<PlayerController>();
+        if (players.Contains(pc))
+        {
+            players.Remove(pc);
+        }
+
+        UpdatePlayerListClientRpc(newJoin, id);
     }
 
-    public void PlayerJoin(PlayerController player)
+    public void PlayerJoin(PlayerController player, ulong id)
     {
         localPlayer = player;
-        AddNewLocalPlayerServerRpc(true);
+        AddNewLocalPlayerServerRpc(true, id);
     }
 
-    public void PlayerLeave(PlayerController player)
+    public void PlayerLeave(PlayerController player, ulong id)
     {
-        UpdatePlayerListClientRpc(false);
+        RemoveLocalPlayerServerRpc(false, id);
+    }
+
+    IEnumerator DelayDelegate()
+    {
+        yield return new WaitForSeconds(.1f);
+
+        if (localPlayerCallback != null)
+        {
+            localPlayerCallback.Invoke();
+        }
     }
 }

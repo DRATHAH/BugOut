@@ -1,8 +1,10 @@
 using System.Collections.Generic;
-using Unity.Collections.LowLevel.Unsafe;
+using System.Collections;
+using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class PlayerController : NetworkBehaviour
 {
@@ -34,12 +36,22 @@ public class PlayerController : NetworkBehaviour
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Owner
         );
+    public NetworkVariable<int> CurrentScene = new NetworkVariable<int>(
+        0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+        );
 
     Vector2 movementInput;
     Rigidbody2D rb;
     Animator animator;
     SpriteRenderer spriteRenderer;
     List<RaycastHit2D> castCollisions = new List<RaycastHit2D>();
+
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -49,12 +61,6 @@ public class PlayerController : NetworkBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         netHitbox.gameObject.SetActive(false);
-
-        if (IsOwner)
-        {
-            ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
-            PlayerStateManager.instance.PlayerJoin(this);
-        }
 
         spriteRenderer.flipX = IsFlipped.Value;
         isSneaking = IsSneaking.Value;
@@ -68,19 +74,21 @@ public class PlayerController : NetworkBehaviour
         }
         else
         {
-            PlayerStateManager.instance.cam.Follow = transform;
+            RequestSceneChangeServerRpc(SceneManager.GetActiveScene().buildIndex);
+            ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
+            PlayerStateManager.instance.PlayerJoin(this, NetworkObjectId);
+            UpdateScene();
         }
 
         IsFlipped.OnValueChanged += UpdateVisual;
         IsSneaking.OnValueChanged += UpdateSneaking;
-
 
         base.OnNetworkSpawn();
     }
 
     public override void OnNetworkDespawn()
     {
-        PlayerStateManager.instance.PlayerLeave(this);
+        PlayerStateManager.instance.PlayerLeave(this, NetworkObjectId);
 
         base.OnNetworkDespawn();
     }
@@ -166,6 +174,22 @@ public class PlayerController : NetworkBehaviour
             isSneaking = newValue;
         }
     }
+    public void UpdateScene()
+    {
+        if (IsOwner)
+        {
+            CinemachineCamera newCam = FindAnyObjectByType<CinemachineCamera>();
+            PlayerStateManager.instance.cam = newCam;
+            newCam.Follow = transform;
+
+            ChatManager.instance.Initialize();
+
+            if (BugSpawnPosition.instance != null)
+            {
+                BugSpawnPosition.instance.RequestBugManagerServerRpc(CurrentScene.Value, NetworkObjectId);
+            }
+        }
+    }
 
     private bool TryMove(Vector2 direction)
     {
@@ -226,5 +250,11 @@ public class PlayerController : NetworkBehaviour
                 }
             }
         }
+    }
+
+    [ServerRpc (RequireOwnership = false)]
+    public void RequestSceneChangeServerRpc(int sceneIndex)
+    {
+        CurrentScene.Value = sceneIndex;
     }
 }

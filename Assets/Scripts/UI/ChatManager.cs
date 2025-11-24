@@ -11,18 +11,29 @@ using NUnit.Framework;
 public class ChatManager : NetworkBehaviour
 {
     #region Singleton
-    public static ChatManager instance;
+    private static ChatManager _singleton;
+    public static ChatManager instance
+    {
+        get => _singleton;
+        private set
+        {
+            if (_singleton == null)
+            {
+                _singleton = value;
+                DontDestroyOnLoad(value);
+            }
+            else if (_singleton != value)
+            {
+                Debug.Log($"{nameof(ChatManager)} instance already exists, destoying duplicate");
+                Destroy(value.gameObject);
+            }
+        }
+    }
 
     private void Awake()
     {
-        if (instance != null)
-        {
-            Debug.LogWarning("More than one instance of Chat Manager found!");
-            return;
-        }
         instance = this;
     }
-
     #endregion
 
     public InputActionReference enterButton;
@@ -51,6 +62,30 @@ public class ChatManager : NetworkBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(chatLog.GetComponent<RectTransform>());
         scrollView.vertical = false;
         scrollBar.interactable = false;
+
+        if (PlayerStateManager.instance.localPlayer)
+        {
+            Initialize();
+        }
+    }
+
+    public override void OnDestroy()
+    {
+        // Unsubscribe these methods to the enter button being pressed
+        enterButton.action.performed -= ToggleChat;
+        enterButton.action.performed -= SendChat;
+    }
+
+    public void Initialize()
+    {
+        foreach (GameObject chat in chatMessages)
+        {
+            // Remove deleted message and subtract its height from the current message height
+            currentMessageHeight -= chat.GetComponent<RectTransform>().rect.height;
+            GameObject toDestroy = chat;
+            Destroy(toDestroy);
+        }
+        chatMessages.Clear();
     }
 
     public void SendChat(InputAction.CallbackContext ctx)
@@ -70,15 +105,8 @@ public class ChatManager : NetworkBehaviour
                     message = "<color=#e8911e>Guest</color>: " + chatField.text;
                 }
 
-                if (!IsServer)
-                {
-                    // If player is not the host, send the message to the server
-                    SendServerNewChatMessageServerRpc(message);
-                }
-                else
-                {
-                    SpawnNewChatMessageClientRpc(message); // Send text to the client
-                }
+                // Send the message to the server
+                SendServerNewChatMessageServerRpc(message);
             }
             chatField.text = "";
             CloseChat();

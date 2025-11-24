@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Unity.Cinemachine;
+using Unity.Netcode;
 using UnityEngine;
 
 public class Library : MonoBehaviour
@@ -8,7 +10,7 @@ public class Library : MonoBehaviour
 
     private void Awake()
     {
-        if (instance != null)
+        if (instance != null && !NetworkManager.Singleton.IsServer)
         {
             Debug.LogWarning("More than one instance of Library found!");
             return;
