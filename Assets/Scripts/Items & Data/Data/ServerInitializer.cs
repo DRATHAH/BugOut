@@ -35,7 +35,7 @@ public class ServerInitializer : MonoBehaviour
                 if (pref != null)
                 {
                     GameObject instance = Instantiate(pref);
-                    instance.GetComponent<NetworkObject>().Spawn();
+                    instance.GetComponent<NetworkObject>().Spawn(false);
                 }
             }
 

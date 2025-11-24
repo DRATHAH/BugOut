@@ -83,7 +83,6 @@ public class HideNetworkObjects : NetworkBehaviour
         Debug.Log(NetworkManager.Singleton.IsServer);
         if (NetworkManager.Singleton.IsServer)
         {
-            Debug.Log("is server");
             PlayerController player = NetworkManager.Singleton.SpawnManager.SpawnedObjects[clientId].GetComponent<PlayerController>();
             List<BugManager> managers = new List<BugManager>();
             List<Catchable> bugs = new List<Catchable>();
@@ -115,6 +114,7 @@ public class HideNetworkObjects : NetworkBehaviour
                         {
                             Debug.Log(bug.gameObject.name + " is now shown");
                             bug.GetComponent<NetworkObject>().NetworkShow(id);
+                            bug.SendDataToClientServerRpc(player.OwnerClientId);
                         }
                     }
                 }

@@ -97,7 +97,6 @@ public class Catchable : NetworkBehaviour
         {
             canCatch = false;
             SignalVisualsServerRpc(true);
-            WasCaught.Value = true;
             StartCoroutine(CatchRoutine());
         }
     }
@@ -158,8 +157,10 @@ public class Catchable : NetworkBehaviour
         parentSpawner.hasBug = false;
     }
 
-    public void SendDataToClient(ulong clientId)
+    [ServerRpc(RequireOwnership = false)]
+    public void SendDataToClientServerRpc(ulong clientId)
     {
+        Debug.Log("sending data");
         SendStateClientRpc(bug.bugId, bug.rarity, transform.position, fleeTimer, new ClientRpcParams
         {
             Send = new ClientRpcSendParams { TargetClientIds = new[] { clientId } },
@@ -169,7 +170,7 @@ public class Catchable : NetworkBehaviour
     [ClientRpc]
     void SendStateClientRpc(int bugId, int rarity, Vector3 pos, float _fleeTimer, ClientRpcParams rpcParams = default)
     {
-        Debug.Log("Update");
+        Debug.Log("Update bug");
         Bug bugReference = Library.instance.bugs[bugId];
         bug = (Bug)ScriptableObject.CreateInstance(typeof(Bug));
         bug.name = bugReference.name;

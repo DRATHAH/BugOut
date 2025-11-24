@@ -5186,7 +5186,7 @@ MonoBehaviour:
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  ActiveSceneSynchronization: 0
+  ActiveSceneSynchronization: 1
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
@@ -5213,6 +5213,10 @@ MonoBehaviour:
   fleeParticles: {fileID: 2453147957548135575}
   canCatch: 1
   parentSpawner: {fileID: 0}
+  WasCaught:
+    m_InternalValue: 0
+  Fled:
+    m_InternalValue: 0
   timeBeforeFlee: 0
 --- !u!58 &1264776725332409072
 CircleCollider2D:

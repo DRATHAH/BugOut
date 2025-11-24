@@ -2,7 +2,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class InventorySlot : NetworkBehaviour
+public class InventorySlot : MonoBehaviour
 {
     public Bug bug;
     public Image icon;

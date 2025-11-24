@@ -65,7 +65,8 @@ public class BugManager : NetworkBehaviour
         }
         if (!NetworkManager.Singleton.IsServer && PlayerStateManager.instance.localPlayer)
         {
-            GetCurrentBugState(PlayerStateManager.instance.localPlayer.NetworkBehaviourId);
+            GetCurrentBugState(gameObject.scene, gameObject.scene);
+            SceneManager.activeSceneChanged += GetCurrentBugState;
         }
         base.OnNetworkSpawn();
     }
@@ -143,7 +144,7 @@ public class BugManager : NetworkBehaviour
                 {
                     if (player.CurrentScene.Value == sceneSpawnIndex)
                     {
-                        clientList.Add(player.NetworkBehaviourId);
+                        clientList.Add(player.OwnerClientId);
                     }
                 }
                 // This specifies the targets for the RPC. Since only forest players should get bug data, it will only send bug data to forest players
@@ -158,9 +159,9 @@ public class BugManager : NetworkBehaviour
                 List<ulong> clientListExclude = new List<ulong>();
                 foreach (PlayerController player in PlayerStateManager.instance.players)
                 {
-                    if (PlayerStateManager.instance.players.Contains(player))
+                    if (player.CurrentScene.Value != sceneSpawnIndex)
                     {
-                        clientListExclude.Add(player.NetworkBehaviourId);
+                        clientListExclude.Add(player.OwnerClientId);
                     }
                 }
                 // Specify the targets for the RPC to hide the bugs on their machine. They don't need the bug data
@@ -177,16 +178,21 @@ public class BugManager : NetworkBehaviour
                 chosenSpawn.currentBug = obj;
                 NetworkObject bugNetwork = obj.GetComponent<NetworkObject>();
                 bugNetwork.Spawn(false);
+                obj.GetComponent<Catchable>().Initialize(chosenBug, bugToSpawn.rarity, chosenBug.minFleeTime, chosenBug.maxFleeTime, chosenSpawn);
                 foreach (ulong id in clientListExclude)
                 {
-                    Debug.Log(id);
+                    Debug.Log("Excluding id: " + id);
                     bugNetwork.NetworkHide(id);
                 }
                 SceneManager.MoveGameObjectToScene(obj, SceneManager.GetSceneByBuildIndex(sceneSpawnIndex));
                 SetBugStatsClientRpc(i, bugToSpawn.rarity, chosenSpawn.spawnableBugs.IndexOf(chosenBug), bugNetwork.NetworkObjectId, forestPlayers);
 
+                foreach (ulong id in clientList)
+                {
+                    obj.GetComponent<Catchable>().SendDataToClientServerRpc(id);
+                }
+
                 SpriteRenderer sprite = obj.GetComponent<SpriteRenderer>();
-                obj.GetComponent<Catchable>().Initialize(chosenBug, bugToSpawn.rarity, chosenBug.minFleeTime, chosenBug.maxFleeTime, chosenSpawn);
 
                 // For players not on the forest scene, simply hide the bug in the scene and don't do anything with it
                 HideBugClientRpc(bugNetwork.NetworkObjectId, nonForestPlayers);
@@ -199,20 +205,32 @@ public class BugManager : NetworkBehaviour
     [ClientRpc]
     void SetBugStatsClientRpc(int spawnIndex, int rarity, int bugIndex, ulong objectId, ClientRpcParams sendParams = default)
     {
+        foreach (BugSpawner spawn in BugSpawnPosition.instance.spawners)
+        {
+            if (!bugSpawners.Contains(spawn))
+            {
+                bugSpawners.Add(spawn);
+            }
+        }
+
         if (!NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(objectId, out NetworkObject spawnedBug))
         {
             Debug.LogWarning("Spawned bug not found on forest client!");
             return;
         }
 
-        GameObject obj = spawnedBug.gameObject;
-        BugSpawner chosenSpawn = bugSpawners[spawnIndex];
-        Bug chosenBug = chosenSpawn.spawnableBugs[bugIndex];
+        if (bugSpawners[spawnIndex])
+        {
+            GameObject obj = spawnedBug.gameObject;
+            BugSpawner chosenSpawn = bugSpawners[spawnIndex];
+            Bug chosenBug = chosenSpawn.spawnableBugs[bugIndex];
 
-        chosenSpawn.hasBug = true;
 
-        SpriteRenderer sprite = obj.GetComponent<SpriteRenderer>();
-        obj.GetComponent<Catchable>().Initialize(chosenBug, rarity, chosenBug.minFleeTime, chosenBug.maxFleeTime, chosenSpawn);
+            chosenSpawn.hasBug = true;
+
+            SpriteRenderer sprite = obj.GetComponent<SpriteRenderer>();
+            obj.GetComponent<Catchable>().Initialize(chosenBug, rarity, chosenBug.minFleeTime, chosenBug.maxFleeTime, chosenSpawn);
+        }
     }
 
     [ClientRpc]
@@ -229,13 +247,15 @@ public class BugManager : NetworkBehaviour
     }
 
     // Tells every existing bug to sync its data to the server
-    public void GetCurrentBugState(ulong clientId)
+    public void GetCurrentBugState(Scene oldScene, Scene newScene)
     {
+        Debug.Log("Bug state");
+        ulong clientId = PlayerStateManager.instance.localPlayer.OwnerClientId;
         foreach (BugSpawner spawner in bugSpawners)
         {
             if (spawner.currentBug != null)
             {
-                spawner.currentBug.GetComponent<Catchable>().SendDataToClient(clientId);
+                spawner.currentBug.GetComponent<Catchable>().SendDataToClientServerRpc(clientId);
             }
         }
     }

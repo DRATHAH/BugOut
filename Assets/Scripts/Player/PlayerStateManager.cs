@@ -23,7 +23,7 @@ public class PlayerStateManager : NetworkBehaviour
             else if (_singleton != value)
             {
                 Debug.Log($"{nameof(PlayerStateManager)} instance already exists, destoying duplicate");
-                Destroy(value);
+                Destroy(value.gameObject);
             }
         }
     }

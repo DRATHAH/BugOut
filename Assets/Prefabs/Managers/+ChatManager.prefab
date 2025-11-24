@@ -262,7 +262,7 @@ GameObject:
   - component: {fileID: 6711804880863159493}
   - component: {fileID: 1936499798935418086}
   m_Layer: 0
-  m_Name: ChatManager
+  m_Name: +ChatManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

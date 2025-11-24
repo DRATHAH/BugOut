@@ -18,7 +18,7 @@ public class CameraBrain : NetworkBehaviour
             else if (_singleton != value)
             {
                 Debug.Log($"{nameof(CameraBrain)} instance already exists, destoying duplicate");
-                Destroy(value);
+                Destroy(value.gameObject);
             }
         }
     }

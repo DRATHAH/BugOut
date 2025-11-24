@@ -7,8 +7,6 @@ public class SceneLoader : MonoBehaviour
 {
     private void Start()
     {
-        ServerInitializer.instance.onServerInitialize += PlayerStateCallbacks;
-
         StartCoroutine(WaitForPlayerManager());
     }
 
@@ -18,9 +16,18 @@ public class SceneLoader : MonoBehaviour
         {
             yield return null;
         }
-        PlayerStateManager.instance.localPlayerCallback += PlayerStateCallbacks;
+        Debug.Log("waited on scene " + gameObject.scene.buildIndex);
 
-        PlayerStateManager.instance.localPlayerCallback += OnFirstLoad;
+        if (PlayerStateManager.instance.localPlayer != null)
+        {
+            PlayerStateManager.instance.localPlayer.CurrentScene.OnValueChanged += LoadScene;
+        }
+        else
+        {
+            PlayerStateManager.instance.localPlayerCallback += PlayerStateCallbacks;
+
+            PlayerStateManager.instance.localPlayerCallback += OnFirstLoad;
+        }
     }
 
     void PlayerStateCallbacks()
@@ -33,6 +40,7 @@ public class SceneLoader : MonoBehaviour
 
     void AssignSceneChangeTrigger(Scene scene)
     {
+        Debug.Log("Assigned trigger on scene " + gameObject.scene.buildIndex);
         PlayerController player = PlayerStateManager.instance.localPlayer;
         player.CurrentScene.OnValueChanged += LoadScene;
 
@@ -52,10 +60,8 @@ public class SceneLoader : MonoBehaviour
     {
         Scene scene = SceneManager.GetSceneByBuildIndex(newSceneID);
 
-        Debug.Log((!scene.isLoaded).ToString() + " | " + (this != null).ToString());
         if (!scene.isLoaded && this != null)
         {
-            Debug.Log("passed check");
             StartCoroutine(LoadAsync(oldSceneID, newSceneID));
         }
     }
@@ -71,22 +77,10 @@ public class SceneLoader : MonoBehaviour
             yield return null;
         }
 
-        GameObject[] roots = SceneManager.GetActiveScene().GetRootGameObjects();
-        Debug.Log(SceneManager.GetActiveScene().name);
-        foreach (GameObject root in roots)
-        {
-            if (root.GetComponent<NetworkObject>())
-            {
-                Debug.Log(root.name);
-                SceneManager.MoveGameObjectToScene(root, SceneManager.GetSceneByBuildIndex(newSceneIndex));
-            }
-        }
-
         Scene oldScene = SceneManager.GetSceneByBuildIndex(oldSceneIndex);
         if (oldScene.isLoaded)
         {
             SceneManager.UnloadSceneAsync(oldSceneIndex);
         }
-        Debug.Log("Finished");
     }
 }

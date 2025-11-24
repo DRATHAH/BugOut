@@ -178,6 +178,7 @@ public class PlayerController : NetworkBehaviour
     {
         if (IsOwner)
         {
+            Debug.Log("update");
             CinemachineCamera newCam = FindAnyObjectByType<CinemachineCamera>();
             PlayerStateManager.instance.cam = newCam;
             newCam.Follow = transform;
@@ -186,6 +187,7 @@ public class PlayerController : NetworkBehaviour
 
             if (BugSpawnPosition.instance != null)
             {
+                Debug.Log("bug spawn");
                 BugSpawnPosition.instance.RequestBugManagerServerRpc(CurrentScene.Value, NetworkObjectId);
             }
         }
@@ -255,6 +257,7 @@ public class PlayerController : NetworkBehaviour
     [ServerRpc (RequireOwnership = false)]
     public void RequestSceneChangeServerRpc(int sceneIndex)
     {
+        Debug.Log("requested");
         CurrentScene.Value = sceneIndex;
     }
 }
