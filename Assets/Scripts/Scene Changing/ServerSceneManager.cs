@@ -7,6 +7,8 @@ using UnityEngine.EventSystems;
 
 public class ServerSceneManager : MonoBehaviour
 {
+    public int otherTitleScreenIndex = 1;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -25,8 +27,13 @@ public class ServerSceneManager : MonoBehaviour
                 string scenePath = SceneUtility.GetScenePathByBuildIndex(i);
                 string sceneName = System.IO.Path.GetFileNameWithoutExtension(scenePath);
 
-                // Skips loading the main scene the server starts on, but deletes the cameras on it
+                // Skips loading the main scene the server starts on
                 if (i == 0)
+                {
+                    continue;
+                }
+                // Deletes the cameras on the server creation screen
+                if (i == otherTitleScreenIndex)
                 {
                     RemoveCameras(SceneManager.GetSceneAt(0), LoadSceneMode.Additive);
                     continue;

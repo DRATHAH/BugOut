@@ -88,7 +88,7 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
-        PlayerStateManager.instance.PlayerLeave(this, NetworkObjectId);
+        PlayerStateManager.instance.PlayerLeave(this, PlayerStateManager.instance.players.IndexOf(this));
 
         base.OnNetworkDespawn();
     }

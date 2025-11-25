@@ -57,15 +57,6 @@ public class PlayerStateManager : NetworkBehaviour
 
             StartCoroutine(DelayDelegate());
         }
-        else
-        {
-            NetworkObject netObj = NetworkManager.Singleton.SpawnManager.SpawnedObjects[id];
-            PlayerController pc = netObj.GetComponent<PlayerController>();
-            if (players.Contains(pc))
-            {
-                players.Remove(pc);
-            }
-        }
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -81,28 +72,15 @@ public class PlayerStateManager : NetworkBehaviour
         UpdatePlayerListClientRpc(newJoin, id);
     }
 
-    [ServerRpc(RequireOwnership = false)]
-    void RemoveLocalPlayerServerRpc(bool newJoin, ulong id)
-    {
-        NetworkObject netObj = NetworkManager.Singleton.SpawnManager.SpawnedObjects[id];
-        PlayerController pc = netObj.GetComponent<PlayerController>();
-        if (players.Contains(pc))
-        {
-            players.Remove(pc);
-        }
-
-        UpdatePlayerListClientRpc(newJoin, id);
-    }
-
     public void PlayerJoin(PlayerController player, ulong id)
     {
         localPlayer = player;
         AddNewLocalPlayerServerRpc(true, id);
     }
 
-    public void PlayerLeave(PlayerController player, ulong id)
+    public void PlayerLeave(PlayerController player, int index)
     {
-        RemoveLocalPlayerServerRpc(false, id);
+        players.RemoveAt(index);
     }
 
     IEnumerator DelayDelegate()
