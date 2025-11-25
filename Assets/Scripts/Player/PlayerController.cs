@@ -1,8 +1,12 @@
 using System.Collections.Generic;
+using System.Collections;
+using Unity.Cinemachine;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : NetworkBehaviour
 {
     [Tooltip("Speed at which player normally walks")]
     public float speed = 1;
@@ -21,11 +25,33 @@ public class PlayerController : MonoBehaviour
     public InputActionReference mouseInput;
     public bool isSneaking = false;
 
+    // Multiplayer syncing
+    public NetworkVariable<bool> IsFlipped = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+        );
+    public NetworkVariable<bool> IsSneaking = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+        );
+    public NetworkVariable<int> CurrentScene = new NetworkVariable<int>(
+        0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+        );
+
     Vector2 movementInput;
     Rigidbody2D rb;
     Animator animator;
     SpriteRenderer spriteRenderer;
     List<RaycastHit2D> castCollisions = new List<RaycastHit2D>();
+
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -35,6 +61,36 @@ public class PlayerController : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         netHitbox.gameObject.SetActive(false);
+
+        spriteRenderer.flipX = IsFlipped.Value;
+        isSneaking = IsSneaking.Value;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        if (!IsOwner)
+        {
+            gameObject.GetComponent<PlayerInput>().enabled = false;
+        }
+        else
+        {
+            RequestSceneChangeServerRpc(SceneManager.GetActiveScene().buildIndex);
+            ChatManager.instance.player = gameObject.GetComponent<PlayerInput>();
+            PlayerStateManager.instance.PlayerJoin(this, NetworkObjectId);
+            UpdateScene();
+        }
+
+        IsFlipped.OnValueChanged += UpdateVisual;
+        IsSneaking.OnValueChanged += UpdateSneaking;
+
+        base.OnNetworkSpawn();
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        PlayerStateManager.instance.PlayerLeave(this, NetworkObjectId);
+
+        base.OnNetworkDespawn();
     }
 
     private void Update()
@@ -52,45 +108,88 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isSneaking)
+        if (IsOwner)
         {
-            if (netHitbox.rotation.z >= 0.725 || netHitbox.rotation.z <= -0.725)
+            if (isSneaking)
             {
-                spriteRenderer.flipX = true;
-            }
-            else
-            {
-                spriteRenderer.flipX = false;
-            }
-        }
-
-
-        if (movementInput != Vector2.zero)
-        {
-            // Set direction to movement direction
-            if (movementInput.x > 0 && !isSneaking)
-            {
-                spriteRenderer.flipX = false;
-            }
-            else if (movementInput.x < 0 && !isSneaking)
-            {
-                spriteRenderer.flipX = true;
-            }
-
-            bool success = TryMove(movementInput);
-            if (!success)
-            {
-                success = TryMove(new Vector2(movementInput.x, 0)); // Try sliding left/right
-                if (!success)
+                if (netHitbox.rotation.z >= 0.725 || netHitbox.rotation.z <= -0.725)
                 {
-                    success = TryMove(new Vector2(0, movementInput.y)); // Try sliding up/down
+                    spriteRenderer.flipX = true;
+                    IsFlipped.Value = true;
+                }
+                else
+                {
+                    spriteRenderer.flipX = false;
+                    IsFlipped.Value = false;
                 }
             }
-            animator.SetBool("isMoving", success); // Plays walking animation
+
+            if (movementInput != Vector2.zero)
+            {
+                // Set direction to movement direction
+                if (movementInput.x > 0 && !isSneaking)
+                {
+                    spriteRenderer.flipX = false;
+                    IsFlipped.Value = false;
+                }
+                else if (movementInput.x < 0 && !isSneaking)
+                {
+                    spriteRenderer.flipX = true;
+                    IsFlipped.Value = true;
+                }
+
+
+                bool success = TryMove(movementInput);
+                if (!success)
+                {
+                    success = TryMove(new Vector2(movementInput.x, 0)); // Try sliding left/right
+                    if (!success)
+                    {
+                        success = TryMove(new Vector2(0, movementInput.y)); // Try sliding up/down
+                    }
+                }
+                if (IsOwner)
+                {
+                    animator.SetBool("isMoving", success); // Plays walking animation
+                }
+            }
+            else if (IsOwner)
+            {
+                animator.SetBool("isMoving", false);
+            }
         }
-        else
+    }
+
+    public void UpdateVisual(bool oldValue, bool newValue)
+    {
+        if (!IsOwner)
         {
-            animator.SetBool("isMoving", false);
+            spriteRenderer.flipX = newValue;
+        }
+    }
+    public void UpdateSneaking(bool oldValue, bool newValue)
+    {
+        if (!IsOwner)
+        {
+            isSneaking = newValue;
+        }
+    }
+    public void UpdateScene()
+    {
+        if (IsOwner)
+        {
+            Debug.Log("update");
+            CinemachineCamera newCam = FindAnyObjectByType<CinemachineCamera>();
+            PlayerStateManager.instance.cam = newCam;
+            newCam.Follow = transform;
+
+            ChatManager.instance.Initialize();
+
+            if (BugSpawnPosition.instance != null)
+            {
+                Debug.Log("bug spawn");
+                BugSpawnPosition.instance.RequestBugManagerServerRpc(CurrentScene.Value, NetworkObjectId);
+            }
         }
     }
 
@@ -132,6 +231,7 @@ public class PlayerController : MonoBehaviour
     void OnCrouch(InputValue sneakButton) // When the crouch button (ctrl) is pressed, slow move speed and show net
     {
         isSneaking = !isSneaking;
+        IsSneaking.Value = isSneaking;
         netHitbox.gameObject.SetActive(!netHitbox.gameObject.activeSelf);
     }
 
@@ -152,5 +252,12 @@ public class PlayerController : MonoBehaviour
                 }
             }
         }
+    }
+
+    [ServerRpc (RequireOwnership = false)]
+    public void RequestSceneChangeServerRpc(int sceneIndex)
+    {
+        Debug.Log("requested");
+        CurrentScene.Value = sceneIndex;
     }
 }

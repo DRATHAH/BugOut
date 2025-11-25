@@ -10,10 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 745b483ae8e2679468a6dd8fc416bff7, type: 3}
-  m_Name: Beetle
+  m_Name: Ladybug
   m_EditorClassIdentifier: 
-  name: Beetle
+  name: Ladybug
   icon: {fileID: 21300000, guid: ad01513a5852715449b4a74b83a23a10, type: 3}
   desc: They're cool, I guess.
   rarity: 0
-  bugId: 0
+  minFleeTime: 3
+  maxFleeTime: 5
+  bugId: 1

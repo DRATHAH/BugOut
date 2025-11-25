@@ -1,7 +1,9 @@
 using NUnit.Framework;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -31,6 +33,22 @@ public class InventoryUI : MonoBehaviour
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
+    {
+        ServerInitializer.instance.onServerInitialize += ServerLoaded;
+
+        StartCoroutine(WaitForPlayerManager());
+    }
+
+    IEnumerator WaitForPlayerManager()
+    {
+        while (PlayerStateManager.instance == null)
+        {
+            yield return null;
+        }
+        PlayerStateManager.instance.localPlayerCallback += ServerLoaded;
+    }
+
+    void ServerLoaded()
     {
         inventory = Inventory.instance;
         inventory.onItemChangedCallback += UpdateUI;

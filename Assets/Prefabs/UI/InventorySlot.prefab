@@ -186,6 +186,7 @@ MonoBehaviour:
   icon: {fileID: 40333249870912359}
   removeButton: {fileID: 8184871629851147059}
   amount: 0
+  inventoryUI: {fileID: 0}
 --- !u!1 &4771128546759672419
 GameObject:
   m_ObjectHideFlags: 0
