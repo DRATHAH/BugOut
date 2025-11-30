@@ -25,6 +25,8 @@ public class PlayerController : NetworkBehaviour
     public InputActionReference mouseInput;
     public bool isSneaking = false;
 
+    [SerializeField] private SoundManager soundManager;
+
     // Multiplayer syncing
     public NetworkVariable<bool> IsFlipped = new NetworkVariable<bool>(
         false,
@@ -239,6 +241,7 @@ public class PlayerController : NetworkBehaviour
     {
         if (isSneaking)
         {
+            animator.SetTrigger("netSwing");
             RaycastHit2D[] hit = new RaycastHit2D[1];
             if (netHitbox.GetComponent<CircleCollider2D>().Raycast(netHitbox.right, bugFilter, hit, netHitbox.GetComponent<CircleCollider2D>().radius) > 0)
             {
@@ -248,6 +251,7 @@ public class PlayerController : NetworkBehaviour
                     if (bugCatch.canCatch && Inventory.instance.Add(bugCatch.bug))
                     {
                         hit[0].transform.GetComponent<Catchable>().Catch();
+                        soundManager.PlaySound(2);
                     }
                 }
             }

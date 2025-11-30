@@ -7,17 +7,7 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private string sceneName;
     [SerializeField] private GameObject TitleScreen;
     [SerializeField] private GameObject CreditsScreen;
-    [SerializeField] private AudioSource buttonClickSound;
-
-    void Start()
-    {
-        
-    }
-
-    void Update()
-    {
-        
-    }
+    [SerializeField] private GameObject Logo;
 
     public void ChangeScene()
     {
