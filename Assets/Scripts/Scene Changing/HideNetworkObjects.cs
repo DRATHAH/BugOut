@@ -44,7 +44,7 @@ public class HideNetworkObjects : NetworkBehaviour
             List<Catchable> bugs = new List<Catchable>();
 
             ulong id = player.NetworkBehaviourId;
-            for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+            for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 if (i != index)
                 {

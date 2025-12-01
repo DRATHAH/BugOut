@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 745b483ae8e2679468a6dd8fc416bff7, type: 3}
+  m_Name: Firefly
+  m_EditorClassIdentifier: 
+  name: Firefly
+  icon: {fileID: 21300000, guid: b2b3ad0a38da90e46a7b8bc0eade812f, type: 3}
+  desc: So bright!
+  rarity: 0
+  minFleeTime: 4
+  maxFleeTime: 8
+  bugId: 3

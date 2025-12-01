@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +10,7 @@ public class TeleportBorder : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         PlayerController player = collision.GetComponent<PlayerController>();
-        if (player != null)
+        if (player != null && !NetworkManager.Singleton.IsServer)
         {
             Debug.Log("Loading scene " + sceneToLoadIndex);
             player.RequestSceneChangeServerRpc(sceneToLoadIndex);

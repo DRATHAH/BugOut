@@ -241,10 +241,12 @@ public class PlayerController : NetworkBehaviour
     {
         if (isSneaking)
         {
+            Debug.Log("swing");
             animator.SetTrigger("netSwing");
             RaycastHit2D[] hit = new RaycastHit2D[1];
             if (netHitbox.GetComponent<CircleCollider2D>().Raycast(netHitbox.right, bugFilter, hit, netHitbox.GetComponent<CircleCollider2D>().radius) > 0)
             {
+                Debug.Log(hit[0].transform.gameObject.name);
                 if (hit[0].transform.GetComponent<Catchable>())
                 {
                     Catchable bugCatch = hit[0].transform.GetComponent<Catchable>();

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 745b483ae8e2679468a6dd8fc416bff7, type: 3}
+  m_Name: Tiger Beetle
+  m_EditorClassIdentifier: 
+  name: Tiger Beetle
+  icon: {fileID: 21300000, guid: f6ad519b41466cf4eb24470885d739b1, type: 3}
+  desc: That doesn't look like a tiger!
+  rarity: 0
+  minFleeTime: 2
+  maxFleeTime: 4
+  bugId: 2
